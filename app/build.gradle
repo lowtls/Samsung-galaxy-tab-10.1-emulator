@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.tabtest'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.example.tabtest'
+        minSdk 11
+        // API 24 supports Android 3 (API 11) while meeting recent installation floors.
+        targetSdk 24
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
