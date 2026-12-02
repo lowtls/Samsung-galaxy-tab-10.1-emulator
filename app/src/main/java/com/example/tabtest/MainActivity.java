@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.Bundle;
-import android.view.Choreographer;
+import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -16,15 +16,33 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private int count = 0;
     private TextView fpsText;
-    private long lastNs = 0;
-    private int frames = 0;
+    private BallView ball;
+    private final Handler fpsHandler = new Handler();
+    private final Runnable fpsUpdater = new Runnable() {
+        @Override
+        public void run() {
+            if (fpsText != null && ball != null) {
+                fpsText.setText("FPS: " + ball.consumeFrames());
+                fpsHandler.postDelayed(this, 1000);
+            }
+        }
+    };
 
     static class BallView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Handler animationHandler = new Handler();
         private float x = 100;
         private float y = 100;
         private float dx = 9;
         private float dy = 7;
+        private int frames;
+        private final Runnable animation = new Runnable() {
+            @Override
+            public void run() {
+                invalidate();
+                animationHandler.postDelayed(this, 16);
+            }
+        };
 
         BallView(Context context) {
             super(context);
@@ -32,7 +50,20 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            animationHandler.post(animation);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            animationHandler.removeCallbacks(animation);
+            super.onDetachedFromWindow();
+        }
+
+        @Override
         protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
             x += dx;
             y += dy;
 
@@ -40,7 +71,13 @@ public class MainActivity extends Activity {
             if (y < 40 || y > getHeight() - 40) dy = -dy;
 
             canvas.drawCircle(x, y, 40, paint);
-            invalidate();
+            frames++;
+        }
+
+        int consumeFrames() {
+            int result = frames;
+            frames = 0;
+            return result;
         }
     }
 
@@ -74,29 +111,22 @@ public class MainActivity extends Activity {
         });
         root.addView(button);
 
-        BallView ball = new BallView(this);
+        ball = new BallView(this);
         root.addView(ball, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
-        startFpsCounter();
     }
 
-    private void startFpsCounter() {
-        Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback() {
-            @Override
-            public void doFrame(long frameTimeNanos) {
-                if (lastNs == 0) lastNs = frameTimeNanos;
-                frames++;
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fpsHandler.postDelayed(fpsUpdater, 1000);
+    }
 
-                if (frameTimeNanos - lastNs >= 1_000_000_000L) {
-                    fpsText.setText("FPS: " + frames);
-                    frames = 0;
-                    lastNs = frameTimeNanos;
-                }
-
-                Choreographer.getInstance().postFrameCallback(this);
-            }
-        });
+    @Override
+    protected void onPause() {
+        fpsHandler.removeCallbacks(fpsUpdater);
+        super.onPause();
     }
 }

@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.tabtest'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.example.tabtest'
+        minSdk 11
+        targetSdk 37
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
