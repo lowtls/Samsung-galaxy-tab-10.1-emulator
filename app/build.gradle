@@ -4,13 +4,12 @@ plugins {
 
 android {
     namespace 'com.example.tabtest'
-    compileSdk 35
+    compileSdk 37
 
     defaultConfig {
         applicationId 'com.example.tabtest'
         minSdk 11
-        // API 24 supports Android 3 (API 11) while meeting recent installation floors.
-        targetSdk 24
+        targetSdk 37
         versionCode 1
         versionName '1.0'
     }
