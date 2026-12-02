@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+
+# Archivos generados
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Resultados de pruebas
+out/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
